@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Requêtes Mathématiques PFEQ 7.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { 
+            background-color: #f0fdfa;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+        .toast {
+            transition: all 0.3s ease-in-out;
+            transform: translateY(100%);
+            opacity: 0;
+        }
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        textarea::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
+            width: 10px;
+        }
+        textarea::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 5px;
+        }
+        textarea::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 5px;
+        }
+        #out-prompt::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        #out-prompt::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+        
+        .accordion-content {
+            display: none;
+            transition: all 0.3s ease;
+        }
+        .accordion-content.active {
+            display: block;
+        }
+        
+        input[type="checkbox"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 p-4 sm:p-6 lg:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full space-y-8">
+        
+        <!-- En-tête -->
+        <div class="mb-4 text-center bg-white p-8 rounded-2xl shadow-sm border border-teal-100">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-teal-900 tracking-tight mb-3 uppercase">Super-Générateur PFEQ</h1>
+            <p class="text-xl text-teal-600 font-bold">Création de requêtes IA "Style Maison d'Édition" (Optimisé Word)</p>
+        </div>
+
+        <!-- PANNEAU SUPÉRIEUR : FORMULAIRE -->
+        <div class="bg-white rounded-2xl shadow-lg border border-slate-200 flex flex-col">
+            <div class="p-6 border-b border-slate-200 bg-slate-50 rounded-t-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <h2 class="text-xl font-bold text-slate-800 flex items-center gap-2">
+                    <svg class="w-7 h-7 text-teal-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                    Paramètres de l'activité
+                </h2>
+                <!-- LÉGENDE -->
+                <div class="text-sm text-slate-600 flex flex-wrap gap-4 font-medium bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-sm">
+                    <span class="text-blue-600 font-bold">■ Final</span>
+                    <span class="text-slate-900 font-extrabold">■ En cours</span>
+                    <span class="text-slate-700">■ Déjà vu</span>
+                    <span class="text-slate-400 italic">■ Supérieur (Sélectionnable)</span>
+                </div>
+            </div>
+
+            <div class="p-6 lg:p-10 space-y-10">
+                
+                <!-- 1. Paramètres de base -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <label class="block text-sm font-bold uppercase text-slate-500 mb-2 tracking-wide">Niveau scolaire</label>
+                        <select id="in-level" class="w-full px-5 py-4 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-shadow cursor-pointer">
+                            <option value="1">Cycle 1 (1re ou 2e année)</option>
+                            <option value="2">Cycle 2 (3e ou 4e année)</option>
+                            <option value="3">Cycle 3 (5e ou 6e année)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold uppercase text-slate-500 mb-2 tracking-wide">Type de tâche</label>
+                        <select id="in-task" class="w-full px-5 py-4 bg-slate-50 border border-slate-300 rounded-xl text-lg text-slate-800 focus:ring-2 focus:ring-teal-500 outline-none transition-shadow cursor-pointer">
+                            <option value="Exercices pour réviser">Exercices pour réviser</option>
+                            <option value="Évaluation de concepts">Évaluation de concepts</option>
+                            <option value="Exerciseur">Exerciseur</option>
+                            <option value="Récitation">Récitation</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 2. Format des questions -->
+                <div class="bg-slate-50 p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <label class="block text-sm font-bold uppercase text-slate-500 mb-4 tracking-wide">Format des questions souhaité</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" id="format-container">
+                        <!-- Rempli par JS dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- 3. Nombre de questions -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="flex justify-between items-center mb-4">
+                        <label class="block text-sm font-bold uppercase text-slate-500 tracking-wide">Nombre de questions</label>
+                        <span id="slider-val" class="text-xl font-bold text-teal-800 bg-teal-100 px-4 py-1 rounded-lg">15</span>
+                    </div>
+                    <input type="range" id="in-count" min="5" max="40" value="15" class="w-full h-4 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-teal-600">
+                </div>
+
+                <!-- 4. Concepts mathématiques -->
+                <div>
+                    <label class="block text-sm font-bold uppercase text-slate-500 mb-4 tracking-wide">Concepts PFEQ (Sections et Sous-sections)</label>
+                    <div class="space-y-4" id="concepts-container">
+                        <!-- Rempli par JS -->
+                    </div>
+                </div>
+
+                <!-- 5. Options supplémentaires -->
+                <div class="bg-teal-50/50 p-6 rounded-xl border border-teal-100 shadow-sm">
+                    <label class="block text-sm font-bold uppercase text-slate-500 mb-4 tracking-wide">Options supplémentaires</label>
+                    <div class="flex flex-col sm:flex-row flex-wrap gap-8">
+                        <label class="flex items-center gap-3 text-lg text-slate-700 cursor-pointer hover:text-teal-800 transition-colors">
+                            <input type="checkbox" id="opt-header" class="text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                            <span>Entête complète (Nom, Date...)</span>
+                        </label>
+                        <label class="flex items-center gap-3 text-lg text-slate-700 cursor-pointer hover:text-teal-800 transition-colors">
+                            <input type="checkbox" id="opt-points" class="text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                            <span>Ajouter des grilles de pointage (ex: /2 pts)</span>
+                        </label>
+                        <label class="flex items-center gap-3 text-lg text-slate-700 cursor-pointer hover:text-teal-800 transition-colors">
+                            <input type="checkbox" id="opt-grid" class="text-teal-600 rounded border-slate-300 focus:ring-teal-500">
+                            <span>Ajouter une grille de résultats à la fin (Q1: 2 pts...)</span>
+                        </label>
+                    </div>
+
+                    <!-- NOUVEAU: Option Dictée mathématique -->
+                    <div class="pt-6 border-t border-teal-200 mt-6">
+                        <label class="flex items-center gap-3 text-lg font-bold text-slate-800 cursor-pointer hover:text-teal-800 transition-colors mb-3">
+                            <input type="checkbox" id="opt-dictee" class="w-6 h-6 text-teal-600 rounded border-slate-400 focus:ring-teal-500" onchange="toggleDicteeOptions(this)">
+                            <span>Ajouter une dictée mathématique (Sera obligatoirement le Numéro 1)</span>
+                        </label>
+                        
+                        <div id="dictee-options" class="hidden pl-2 sm:pl-9 mt-4 transition-all duration-300">
+                            <p class="text-sm font-semibold text-teal-800 mb-3 uppercase tracking-wide">Sélectionnez les concepts de la dictée :</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 bg-white p-5 rounded-xl border border-teal-100 shadow-sm">
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Addition mentale (ex: 45 + 23)" class="text-teal-500 rounded border-slate-300"> Addition mentale
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Soustraction mentale (ex: 100 - 48, 47 - 18)" class="text-teal-500 rounded border-slate-300"> Soustraction mentale
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Multiplication (Tables de 1 à 12)" class="text-teal-500 rounded border-slate-300"> Multiplication (1 à 12)
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Écriture de nombres (ex: 1025, 2075, 1999)" class="text-teal-500 rounded border-slate-300"> Écriture de nombres
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Écriture de fractions ou équivalences (ex: 1/3, 1/2, 1/4)" class="text-teal-500 rounded border-slate-300"> Fractions et équivalences
+                                </label>
+                                <label class="flex items-center gap-2 text-sm font-medium text-slate-700 cursor-pointer hover:text-teal-700">
+                                    <input type="checkbox" name="dictee-concepts" value="Propriétés des nombres via phrases (ex: nombre pair entre 20 et 25, nombre premier plus grand que 18 et plus petit que 30)" class="text-teal-500 rounded border-slate-300"> Propriétés des nombres
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bouton de Génération -->
+                <div class="text-center pt-6 border-t border-slate-200">
+                    <button onclick="generatePrompt()" class="bg-teal-600 hover:bg-teal-500 text-white text-xl font-extrabold py-4 px-10 rounded-xl shadow-xl transition-all transform hover:scale-105 active:scale-95 flex items-center justify-center gap-3 w-full sm:w-auto mx-auto">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                        GÉNÉRER LA REQUÊTE IA
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- PANNEAU INFÉRIEUR : LA REQUÊTE GÉNÉRÉE -->
+        <div id="result-section" class="bg-slate-900 rounded-2xl shadow-2xl overflow-hidden flex flex-col border border-slate-800 h-[600px]">
+            <div class="bg-slate-800 px-6 py-4 flex justify-between items-center border-b border-slate-700">
+                <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                    Requête IA prête à être copiée
+                </h3>
+                <button onclick="copyPrompt()" class="bg-green-500 hover:bg-green-400 text-white text-base font-bold py-2 px-6 rounded-lg shadow-lg flex items-center gap-2 transition-transform transform hover:scale-105 active:scale-95">
+                    Copier
+                </button>
+            </div>
+            
+            <textarea id="out-prompt" readonly class="w-full flex-grow p-6 font-mono text-base bg-slate-950 text-teal-100 outline-none resize-none leading-relaxed custom-scroll" placeholder="Votre requête apparaîtra ici après avoir cliqué sur Générer..."></textarea>
+        </div>
+
+    </div>
+
+    <!-- Notification -->
+    <div id="toast" class="toast fixed bottom-8 right-8 bg-green-500 text-white px-8 py-4 rounded-xl shadow-2xl z-50 flex items-center gap-4 border-2 border-green-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        <span class="font-bold text-lg">Requête copiée avec succès !</span>
+    </div>
+
+    <script>
+        const formatsQuestions = [
+            "Vrai/Faux", "Choix multiples (4 choix obligatoires)", 
+            "Réponse numérique courte (exemple : un nombre)", 
+            "Ordonner", "Relier des éléments", "Compléter la suite", "Associer / Relier", "Comparer", 
+            "Questions ouvertes", "Calcul mental / Dictée mathématique", 
+            "Petite situation à deux ou trois calculs", "Calcul écrit posé", "Dessiner des éléments", 
+            "Représenter des éléments", "Autre espace libre (inclure des lignes pour écrire des mots)"
+        ];
+
+        // Base de données PFEQ restructurée (inchangée)
+        const dbPFEQ = [
+            { cat: "A. ARITHMÉTIQUE", sub: "1. Nombres naturels", items: [
+                { t: "Compter ou réciter la comptine des nombres par ordre croissant (1er cycle)", c: [1] },
+                { t: "Compter ou réciter la comptine par ordre décroissant (1er cycle)", c: [1] },
+                { t: "Compter par bonds (1er et 2e cycles)", c: [1,2] },
+                { t: "Dénombrer des collections réelles ou dessinées (1er cycle)", c: [1] },
+                { t: "Lire et écrire tout nombre naturel (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Représenter des nombres naturels : accent mis sur le groupement (1er cycle)", c: [1] },
+                { t: "Représenter des nombres naturels : accent mis sur l’échange (base 10) (1er et 2e cycles)", c: [1,2] },
+                { t: "Représenter des nombres naturels : accent mis sur la valeur de position (1er et 2e cycles)", c: [1,2] },
+                { t: "Représenter la puissance d’un nombre naturel (3e cycle)", c: [3] },
+                { t: "Composer et décomposer un nombre naturel (1er et 2e cycles)", c: [1,2] },
+                { t: "Reconnaître des expressions équivalentes (ex: 52 = 40 + 12) (1er cycle)", c: [1] },
+                { t: "Comparer entre eux des nombres naturels (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Ordonner des nombres naturels (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Décrire des régularités numériques (ex: pairs/impairs, divisibilité) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Situer des nombres naturels sur un axe (droite numérique) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Identifier les propriétés des nombres naturels (pair, impair, premier, composé) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Classifier des nombres naturels de diverses façons (2e cycle)", c: [2] },
+                { t: "Faire une approximation d’une collection (estimer) (1er, 2e et 3e cycles)", c: [1,2,3] }
+            ]},
+            { cat: "A. ARITHMÉTIQUE", sub: "2. Fractions", items: [
+                { t: "Reconnaître des fractions provenant de la vie courante (2e cycle)", c: [2] },
+                { t: "Représenter une fraction de différentes façons (partie d'un tout/collection) (2e et 3e cycles)", c: [2,3] },
+                { t: "Associer une fraction à une partie d’un tout ou d'une collection (2e cycle)", c: [2] },
+                { t: "Reconnaître les différents sens de la fraction (partage, division, rapport) (2e et 3e cycles)", c: [2,3] },
+                { t: "Distinguer le rôle du numérateur et du dénominateur (2e et 3e cycles)", c: [2,3] },
+                { t: "Lire et écrire une fraction (2e et 3e cycles)", c: [2,3] },
+                { t: "Comparer une fraction à 0, à 1/2 ou à 1 (2e cycle)", c: [2] },
+                { t: "Vérifier l’équivalence de deux fractions (2e et 3e cycles)", c: [2,3] },
+                { t: "Associer un nombre décimal ou un pourcentage à une fraction (3e cycle)", c: [3] },
+                { t: "Ordonner des fractions (dénominateurs identiques ou multiples) (2e et 3e cycles)", c: [2,3] },
+                { t: "Situer des fractions sur un axe (2e et 3e cycles)", c: [2,3] },
+                { t: "Reconnaître des fractions irréductibles (3e cycle)", c: [3] }
+            ]},
+            { cat: "A. ARITHMÉTIQUE", sub: "3. Nombres décimaux", items: [
+                { t: "Représenter des nombres décimaux (matériel concret ou dessins) (2e et 3e cycles)", c: [2,3] },
+                { t: "Reconnaître des représentations équivalentes de nombres décimaux (2e et 3e cycles)", c: [2,3] },
+                { t: "Lire et écrire des nombres écrits en notation décimale (2e et 3e cycles)", c: [2,3] },
+                { t: "Reconnaître le rôle de la virgule et la valeur de position (2e et 3e cycles)", c: [2,3] },
+                { t: "Composer et décomposer un nombre décimal (2e et 3e cycles)", c: [2,3] },
+                { t: "Reconnaître des expressions numériques équivalentes (2e et 3e cycles)", c: [2,3] },
+                { t: "Situer des nombres décimaux sur un axe (2e et 3e cycles)", c: [2,3] },
+                { t: "Comparer entre eux des nombres décimaux (2e et 3e cycles)", c: [2,3] },
+                { t: "Faire une approximation (arrondir, tronquer) (3e cycle)", c: [3] },
+                { t: "Ordonner des nombres décimaux (2e et 3e cycles)", c: [2,3] },
+                { t: "Associer une fraction ou un pourcentage à un nombre décimal (2e et 3e cycles)", c: [2,3] }
+            ]},
+            { cat: "A. ARITHMÉTIQUE", sub: "4. Nombres entiers (Relatifs)", items: [
+                { t: "Représenter des nombres entiers (3e cycle)", c: [3] },
+                { t: "Lire et écrire des nombres entiers (3e cycle)", c: [3] },
+                { t: "Situer des nombres entiers sur un axe (3e cycle)", c: [3] },
+                { t: "Comparer et ordonner des nombres entiers (3e cycle)", c: [3] }
+            ]},
+            { cat: "A. ARITHMÉTIQUE", sub: "5. Opérations (Sens et Calcul)", items: [
+                { t: "Reconnaître l’opération (addition, soustraction, mult., div.) à effectuer (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Traduire une situation d'addition ou de soustraction (ajout, retrait, réunion, comparaison) (1er cycle)", c: [1] },
+                { t: "Traduire une situation par une composition de transformations (ex: j'ai gagné 2, puis perdu 3) (2e et 3e cycles)", c: [2,3] },
+                { t: "Traduire une situation de multiplication ou division (disposition rectangulaire, partage) (2e et 3e cycles)", c: [2,3] },
+                { t: "Établir la relation d’égalité entre des expressions numériques (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Déterminer des équivalences numériques (commutativité, associativité) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Déterminer des équivalences (distributivité) (3e cycle)", c: [3] },
+                { t: "Traduire une situation par une suite d’opérations (chaînes d'opérations) (2e et 3e cycles)", c: [2,3] },
+                { t: "Tables d'addition (0+0 à 10+10) et soustractions correspondantes (1er cycle)", c: [1] },
+                { t: "Tables de multiplication (0x0 à 10x10) et divisions correspondantes (2e et 3e cycles)", c: [2,3] },
+                { t: "Calcul écrit : Addition et soustraction de nombres naturels (1er et 2e cycles)", c: [1,2] },
+                { t: "Calcul écrit : Multiplication et division de nombres naturels (2e et 3e cycles)", c: [2,3] },
+                { t: "Calcul écrit : Addition et soustraction de nombres décimaux (2e et 3e cycles)", c: [2,3] },
+                { t: "Calcul écrit : Multiplication et division de nombres décimaux (3e cycle)", c: [3] }
+            ]},
+            { cat: "B. GÉOMÉTRIE", sub: "1. Espace", items: [
+                { t: "Se repérer et repérer des objets dans l’espace (relations spatiales) (1er cycle)", c: [1] },
+                { t: "Effectuer des activités de repérage sur un plan, une carte ou une grille (1er et 2e cycles)", c: [1,2] },
+                { t: "Se repérer dans le plan cartésien (1er quadrant) (2e cycle)", c: [2] },
+                { t: "Se repérer dans le plan cartésien (4 quadrants) (3e cycle)", c: [3] }
+            ]},
+            { cat: "B. GÉOMÉTRIE", sub: "2. Solides", items: [
+                { t: "Comparer des objets de l'environnement à des solides (1er cycle)", c: [1] },
+                { t: "Identifier des solides (boule, cube, cylindre, cône, prisme, pyramide) (1er cycle)", c: [1] },
+                { t: "Décrire des solides (faces, sommets, arêtes) (2e cycle)", c: [2] },
+                { t: "Comparer et construire des solides (1er et 2e cycles)", c: [1,2] },
+                { t: "Identifier le développement de solides (prisme et pyramide) (2e et 3e cycles)", c: [2,3] },
+                { t: "Associer un solide à son développement (et vice-versa) (2e et 3e cycles)", c: [2,3] },
+                { t: "Tester la relation d'Euler (3e cycle)", c: [3] }
+            ]},
+            { cat: "B. GÉOMÉTRIE", sub: "3. Figures planes", items: [
+                { t: "Identifier des figures planes (carré, rectangle, triangle, cercle, losange) (1er cycle)", c: [1] },
+                { t: "Décrire des figures planes (côtés, sommets, angles) (2e cycle)", c: [2] },
+                { t: "Classifier les polygones (convexes, non convexes) (2e cycle)", c: [2] },
+                { t: "Classifier les quadrilatères (trapèze, parallélogramme, rectangle, losange, carré) (2e et 3e cycles)", c: [2,3] },
+                { t: "Classifier les triangles (scalène, isocèle, équilatéral, rectangle) (3e cycle)", c: [3] },
+                { t: "Décrire le cercle (rayon, diamètre, circonférence, angle au centre) (3e cycle)", c: [3] }
+            ]},
+            { cat: "B. GÉOMÉTRIE", sub: "4. Frises et dallages", items: [
+                { t: "Identifier des régularités dans une frise ou un dallage (1er cycle)", c: [1] },
+                { t: "Poursuivre une frise ou un dallage (1er cycle)", c: [1] },
+                { t: "Produire des frises et des dallages (réflexion) (2e cycle)", c: [2] },
+                { t: "Produire des frises et des dallages (translation, rotation) (3e cycle)", c: [3] }
+            ]},
+            { cat: "C. MESURE", sub: "1. Longueurs", items: [
+                { t: "Estimer et mesurer avec des unités non conventionnelles (1er cycle)", c: [1] },
+                { t: "Estimer et mesurer avec des unités conventionnelles (m, dm, cm, mm, km) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Établir des relations entre les unités de mesure de longueur (2e et 3e cycles)", c: [2,3] },
+                { t: "Calculer le périmètre de figures planes (2e et 3e cycles)", c: [2,3] }
+            ]},
+            { cat: "C. MESURE", sub: "2. Surfaces (Aire)", items: [
+                { t: "Estimer et mesurer la surface avec des unités non conventionnelles (2e cycle)", c: [2] },
+                { t: "Estimer et mesurer la surface avec des unités conventionnelles (m², dm², cm²) (2e et 3e cycles)", c: [2,3] },
+                { t: "Calculer l’aire de rectangles, carrés, triangles (3e cycle)", c: [3] }
+            ]},
+            { cat: "C. MESURE", sub: "3. Volumes", items: [
+                { t: "Estimer et mesurer le volume avec des unités non conventionnelles (2e cycle)", c: [2] },
+                { t: "Estimer et mesurer le volume avec des unités conventionnelles (m³, dm³, cm³) (3e cycle)", c: [3] },
+                { t: "Calculer le volume de prismes droits (3e cycle)", c: [3] }
+            ]},
+            { cat: "C. MESURE", sub: "4. Angles", items: [
+                { t: "Comparer des angles (droit, aigu, obtus) (2e cycle)", c: [2] },
+                { t: "Estimer et mesurer des angles en degrés (3e cycle)", c: [3] }
+            ]},
+            { cat: "C. MESURE", sub: "5. Capacités et Masses", items: [
+                { t: "Estimer et mesurer la capacité (L, mL) (2e et 3e cycles)", c: [2,3] },
+                { t: "Estimer et mesurer la masse (kg, g) (2e et 3e cycles)", c: [2,3] },
+                { t: "Établir des relations entre les unités de mesure (2e et 3e cycles)", c: [2,3] }
+            ]},
+            { cat: "C. MESURE", sub: "6. Temps et Température", items: [
+                { t: "Estimer et mesurer le temps (unités conventionnelles) (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Établir des relations entre les unités de temps (2e et 3e cycles)", c: [2,3] },
+                { t: "Estimer et mesurer la température (°C) (1er, 2e et 3e cycles)", c: [1,2,3] }
+            ]},
+            { cat: "D. STATISTIQUE ET PROBABILITÉ", sub: "1. Statistique", items: [
+                { t: "Formuler des questions d’enquête (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Collecter, décrire et organiser des données (1er, 2e et 3e cycles)", c: [1,2,3] },
+                { t: "Interpréter des données à l'aide d'un tableau, pictogramme ou diagramme à bandes (1er et 2e cycles)", c: [1,2] },
+                { t: "Interpréter des données à l'aide d'un diagramme à ligne brisée (2e et 3e cycles)", c: [2,3] },
+                { t: "Interpréter des données à l'aide d'un diagramme circulaire (3e cycle)", c: [3] },
+                { t: "Calculer et interpréter la moyenne arithmétique (3e cycle)", c: [3] }
+            ]},
+            { cat: "D. STATISTIQUE ET PROBABILITÉ", sub: "2. Probabilité", items: [
+                { t: "Expérimenter des activités liées au hasard (prédictions qualitatives) (1er cycle)", c: [1] },
+                { t: "Dénombrer les résultats possibles d’une expérience aléatoire (2e et 3e cycles)", c: [2,3] },
+                { t: "Calculer la probabilité d’un événement (prédictions quantitatives) (3e cycle)", c: [3] },
+                { t: "Comparer des résultats théoriques et expérimentaux (3e cycle)", c: [3] }
+            ]}
+        ];
+
+        // Remplir Formats
+        const formatContainer = document.getElementById('format-container');
+        formatsQuestions.forEach((item, index) => {
+            if (item.startsWith("Autre espace libre")) {
+                formatContainer.innerHTML += `
+                    <div class="flex flex-col gap-2">
+                        <label class="flex items-start gap-3 text-slate-700 cursor-pointer hover:text-teal-700 transition-colors">
+                            <input type="checkbox" id="chk-other" name="formats" value="Autre" class="mt-1 text-teal-600 rounded border-slate-300" onchange="toggleOtherInput(this)">
+                            <span class="leading-snug text-base">${item}</span>
+                        </label>
+                        <input type="text" id="other-format-input" class="hidden mt-1 px-4 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-teal-500 outline-none w-full text-sm bg-white" placeholder="Ex: Grille d'évaluation, Tableau de compilation...">
+                    </div>`;
+            } else {
+                formatContainer.innerHTML += `
+                    <label class="flex items-start gap-3 text-slate-700 cursor-pointer hover:text-teal-700 transition-colors">
+                        <input type="checkbox" name="formats" value="${item.replace(/"/g, '&quot;')}" class="mt-1 text-teal-600 rounded border-slate-300">
+                        <span class="leading-snug text-base">${item}</span>
+                    </label>`;
+            }
+        });
+
+        // Fonction pour afficher/masquer le champ "Autre"
+        function toggleOtherInput(checkbox) {
+            const inputField = document.getElementById('other-format-input');
+            if (checkbox.checked) {
+                inputField.classList.remove('hidden');
+                inputField.focus();
+            } else {
+                inputField.classList.add('hidden');
+                inputField.value = '';
+            }
+        }
+
+        // Fonction pour afficher/masquer les options de dictée
+        function toggleDicteeOptions(checkbox) {
+            const optionsDiv = document.getElementById('dictee-options');
+            if (checkbox.checked) {
+                optionsDiv.classList.remove('hidden');
+            } else {
+                optionsDiv.classList.add('hidden');
+            }
+        }
+
+        // Remplir Concepts avec accordéons
+        const conceptsContainer = document.getElementById('concepts-container');
+        dbPFEQ.forEach((group, gIndex) => {
+            let itemsHtml = group.items.map(item => `
+                <label class="concept-item flex items-start gap-3 cursor-pointer p-3 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100" data-cycles="${item.c.join(',')}">
+                    <input type="checkbox" name="concepts" value="${item.t}" class="concept-checkbox mt-1 text-teal-600 rounded border-slate-300">
+                    <span class="leading-snug text-sm transition-colors duration-200">${item.t}</span>
+                </label>
+            `).join('');
+
+            conceptsContainer.innerHTML += `
+                <div class="border border-slate-200 rounded-xl overflow-hidden mb-4 bg-white shadow-sm">
+                    <button class="w-full bg-slate-50 hover:bg-slate-100 px-6 py-4 font-bold text-lg text-slate-800 text-left flex justify-between items-center transition-colors border-b border-slate-100" onclick="toggleAccordion('acc-${gIndex}')">
+                        ${group.cat} - ${group.sub}
+                        <svg class="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div id="acc-${gIndex}" class="accordion-content p-5 grid grid-cols-1 xl:grid-cols-2 gap-x-8 gap-y-2 ${gIndex === 0 ? 'active' : ''}">
+                        ${itemsHtml}
+                    </div>
+                </div>
+            `;
+        });
+
+        function toggleAccordion(id) {
+            document.getElementById(id).classList.toggle('active');
+        }
+
+        // Logique de couleurs dynamique
+        function updateColors() {
+            const cycleSel = parseInt(document.getElementById('in-level').value);
+            
+            document.querySelectorAll('.concept-item').forEach(item => {
+                const cyclesStr = item.getAttribute('data-cycles');
+                const cycles = cyclesStr.split(',').map(Number);
+                const minC = Math.min(...cycles);
+                const maxC = Math.max(...cycles);
+                
+                const span = item.querySelector('span');
+                const cb = item.querySelector('input');
+
+                span.className = "leading-snug text-sm transition-colors duration-200";
+                cb.disabled = false;
+                
+                if (cycleSel === maxC) {
+                    span.classList.add('text-blue-600', 'font-bold');
+                } else if (cycleSel < maxC && cycleSel >= minC) {
+                    span.classList.add('text-slate-900', 'font-extrabold');
+                } else if (cycleSel > maxC) {
+                    span.classList.add('text-slate-700');
+                } else if (cycleSel < minC) {
+                    span.classList.add('text-slate-400', 'italic');
+                }
+            });
+        }
+
+        // Slider
+        const slider = document.getElementById('in-count');
+        const sliderVal = document.getElementById('slider-val');
+        slider.addEventListener('input', (e) => {
+            sliderVal.innerText = e.target.value;
+        });
+
+        // Génération du Prompt
+        function generatePrompt() {
+            const levelText = document.getElementById('in-level').options[document.getElementById('in-level').selectedIndex].text;
+            const taskType = document.getElementById('in-task').value;
+            const count = document.getElementById('in-count').value;
+            
+            // Gestion intelligente des formats cochés (incluant le champ "Autre")
+            const checkedFormatsElements = Array.from(document.querySelectorAll('input[name="formats"]:checked'));
+            let formatsList = [];
+            checkedFormatsElements.forEach(cb => {
+                if (cb.id === 'chk-other') {
+                    const otherVal = document.getElementById('other-format-input').value.trim();
+                    if (otherVal !== "") {
+                        formatsList.push(`Autre format spécifique demandé : ${otherVal}`);
+                    } else {
+                        formatsList.push(`Autre espace libre (inclure des lignes pour écrire des mots)`);
+                    }
+                } else {
+                    formatsList.push(cb.value);
+                }
+            });
+            const formats = formatsList.length > 0 ? formatsList.join('\n- ') : "Aucun format spécifié. Choix libre par l'IA en variant les présentations.";
+            
+            const checkedConcepts = Array.from(document.querySelectorAll('input[name="concepts"]:checked')).map(cb => cb.value);
+            const concepts = checkedConcepts.length > 0 ? checkedConcepts.join('\n- ') : "Révision générale adaptée au niveau. Choix libre des concepts PFEQ.";
+
+            const optPoints = document.getElementById('opt-points').checked ? 
+            "\n- POINTAGE INTELLIGENT (IMPORTANT) : Utilise ton cerveau IA pour déterminer le pointage de chaque numéro de façon logique. Par exemple : Vrai/Faux = 1 pt ; Choix de réponses = 2 pts ; Réponses numériques courtes = 2 ou 3 pts selon la difficulté ; Petites situations = 3 pts, etc. Place toujours cette case visuelle [ / X pts ] encadrée, à l'extrême droite du numéro." : "";
+            
+            const optHeader = document.getElementById('opt-header').checked ? "\n- Entête de l'activité : Inclure des lignes pour 'Nom de l'élève : ____________', 'Date : ____________'." : "";
+
+            const optGrid = document.getElementById('opt-grid').checked ? "\n- GRILLE DE RÉSULTATS POUR L'ENSEIGNANT : À la toute fin du document, ajoute obligatoirement un tableau récapitulatif ('Résultats de l'élève') qui liste chaque numéro de question avec ses points correspondants (ex: Q1 : ___ / 5 pts, Q2 : ___ / 3 pts, etc.) et qui inclut une case pour le pointage total afin de faciliter la correction." : "";
+
+            // Gestion de la Dictée mathématique
+            let optDicteeText = "";
+            if (document.getElementById('opt-dictee').checked) {
+                const checkedDicteeConcepts = Array.from(document.querySelectorAll('input[name="dictee-concepts"]:checked')).map(cb => cb.value);
+                const dicteeConceptsText = checkedDicteeConcepts.length > 0 ? checkedDicteeConcepts.join(', ') : "Choix libre selon le niveau de l'élève";
+                
+                optDicteeText = `\n- DICTÉE MATHÉMATIQUE (OBLIGATOIRE AU NUMÉRO 1) : 
+  Le premier numéro de l'activité (Numéro 1) DOIT obligatoirement être une "Dictée mathématique".
+  Il doit comporter exactement 5 sous-questions lettrées : A), B), C), D) et E).
+  Le pointage de ce numéro doit être sur 5 points (ex: [ / 5 pts ]).
+  Sur la feuille de l'élève, ne dessine que les lettres et des cases ou lignes vides pour qu'il puisse écrire ses réponses.
+  Les concepts utilisés pour formuler les questions de cette dictée doivent être piochés parmi ceux-ci : ${dicteeConceptsText}.
+  IMPORTANT (GUIDE DE L'ENSEIGNANT) : À la toute fin du document généré (après l'activité et à côté/après la grille de résultats s'il y en a une), tu DOIS ajouter une section intitulée "Guide de l'enseignant - Dictée mathématique". Cette section doit lister clairement les 5 questions/phrases mathématiques exactes que l'enseignant devra lire à voix haute pour les lettres A) à E), ainsi que la réponse attendue pour chacune.`;
+            }
+
+            const promptText = `Crée une activité de mathématiques de type "${taskType}" pour le primaire (Québec) respectant le Programme de formation de l’école québécoise (PFEQ). 
+
+Agis en tant que développeur web expert et concepteur de matériel pédagogique pour une grande maison d'édition. L'activité générée doit être visuellement parfaite, douce à l'œil, et structurée pour le milieu scolaire.
+
+1. PARAMÈTRES DE BASE :
+- Niveau scolaire : ${levelText}
+- Type de tâche : ${taskType}
+- Nombre de questions (excluant la dictée s'il y a lieu) : ${count}
+
+2. FORMATS DE QUESTIONS À INTÉGRER :
+- ${formats}
+
+3. CONCEPTS PFEQ À ÉVALUER STRICTEMENT :
+- ${concepts}
+${optHeader}${optPoints}${optGrid}${optDicteeText}
+
+=======================================
+MÉTA-CONSIGNES TECHNIQUES FINALES (CRUCIAL) :
+=======================================
+
+1. VISUEL "MAISON D'ÉDITION" (INSPIRATION CAHIER DE RECHERCHE) :
+- Utilise des couleurs douces et pastel (ex: bleu clair, gris perle, bordures douces).
+- Chaque question doit être numérotée dans une pastille ou un carré aux coins arrondis, rempli d'une couleur d'accent (ex: bleu #0284c7) avec le chiffre en blanc.
+- Sépare clairement les grandes sections avec des titres doux sur fond pastel (ex: "Section 1 : Calcul mental").
+
+2. COMPATIBILITÉ PARFAITE WORD / GOOGLE SITES : 
+- Le code doit être un fichier HTML unique (CSS intégré), prêt à être "Intégré" dans un Google Sites.
+- POUR PERMETTRE LE COPIER-COLLER DANS WORD : TOUT le contenu (titres, numéros, questions, choix multiples, lignes de réponses, images, pointages, et grilles) DOIT être structuré avec des balises de tableaux HTML (<table>, <tr>, <td>). C'est la seule façon pour que Word conserve les alignements gauche/droite et les cadres.
+- CORRECTIF WORD (IMPORTANT POUR LA COULEUR DE FOND) : Pour éviter que la couleur de fond des éléments colorés ne "coule" lorsqu'on appuie sur la touche Entrée dans Word, tu DOIS insérer un paragraphe vide complètement transparent (ex: <p style="background-color: transparent; margin: 0; padding: 0;">&nbsp;</p> ou une simple balise <br>) APRÈS chaque tableau contenant de la couleur de fond, et ENTRE CHAQUE question. Ne laisse jamais un élément avec un fond coloré "coller" à la fin du document.
+
+3. IMAGES VECTORIELLES PARFAITES (SVG NATIF) :
+- Ne génère AUCUNE image externe ou lien web.
+- TOUT élément visuel DOIT être codé dynamiquement en SVG vectoriel.
+- RÈGLE POUR LES ANGLES (TRES IMPORTANT) : Lorsqu'un angle est dessiné en image, il faut IMPÉRATIVEMENT que l'arc de cercle (qui identifie l'angle) soit placé de façon très précise à l'intérieur de l'angle, au bon endroit.
+
+4. DONNÉES ET CALCULS EXACTS :
+- Génère de véritables données, calculs ou situations problèmes. L'enseignant doit pouvoir imprimer le document tel quel sans avoir à inventer des nombres.
+
+5. RÈGLE POUR LES CHOIX MULTIPLES (IMPORTANT) :
+- Pour TOUTE question à choix multiples, tu DOIS obligatoirement ajouter une ligne pour la réponse de l'élève en dessous des choix, sous cette forme exacte : "Réponse : ______________".
+
+6. SORTIE DE CODE STRICTE :
+- Ne génère AUCUN texte avant ou après le code.
+- Ne mets pas le code dans un bloc markdown (pas de \`\`\`html).
+- Fournis UNIQUEMENT le code source brut, commençant par <!DOCTYPE html> et finissant par </html>.`;
+
+            const outPrompt = document.getElementById('out-prompt');
+            outPrompt.value = promptText;
+            
+            // Scroll to the prompt
+            document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Init
+        document.getElementById('in-level').addEventListener('change', updateColors);
+        updateColors();
+        document.getElementById('out-prompt').value = ""; // Empty on load
+
+        function copyPrompt() {
+            const pt = document.getElementById('out-prompt');
+            if (pt.value.trim() === "") {
+                alert("Veuillez d'abord générer la requête.");
+                return;
+            }
+            pt.select();
+            document.execCommand('copy');
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+    </script>
+</body>
+</html>
